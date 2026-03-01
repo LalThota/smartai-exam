@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Plus, Trash2, Edit } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function Departments() {
     const [departments, setDepartments] = useState([]);
@@ -39,7 +40,17 @@ export default function Departments() {
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm("Are you sure? This might break existing student associations.")) {
+        const result = await Swal.fire({
+            title: 'Are you sure?',
+            text: "This might break existing student associations.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Yes, delete it!'
+        });
+
+        if (result.isConfirmed) {
             try {
                 await api.delete(`/departments/${id}`);
                 toast.success("Department deleted");

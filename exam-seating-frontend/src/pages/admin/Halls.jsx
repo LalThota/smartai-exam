@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Plus, Trash2, LayoutGrid } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function Halls() {
     const [halls, setHalls] = useState([]);
@@ -37,7 +38,17 @@ export default function Halls() {
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm("Are you sure? This might break existing seating arrangements.")) {
+        const result = await Swal.fire({
+            title: 'Are you sure?',
+            text: "This might break existing seating arrangements.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Yes, delete it!'
+        });
+
+        if (result.isConfirmed) {
             try {
                 await api.delete(`/halls/${id}`);
                 toast.success("Hall deleted");

@@ -52,21 +52,27 @@ public class SeatingService {
         Student[][] grid = new Student[rows][cols];
         List<Seating> newSeatings = new ArrayList<>();
 
-        // Sort students by department count descending (heuristic to place largest
-        // groups first)
         Map<Long, List<Student>> deptMap = new HashMap<>();
+
+        // Shuffle the students first so that the order within same department is
+        // randomized
+        Collections.shuffle(students);
+
         for (Student s : students) {
             deptMap.computeIfAbsent(s.getDepartment().getId(), k -> new ArrayList<>()).add(s);
         }
 
         List<List<Student>> groupedStudents = new ArrayList<>(deptMap.values());
-        groupedStudents.sort((a, b) -> Integer.compare(b.size(), a.size())); // Descending
 
         List<Student> placementQueue = new ArrayList<>();
-        // Interleave students to minimize consecutive same-dept before even placing
         boolean added;
         do {
             added = false;
+
+            // Shuffle groups of the same size to introduce more randomness
+            Collections.shuffle(groupedStudents);
+            groupedStudents.sort((a, b) -> Integer.compare(b.size(), a.size())); // Descending
+
             for (List<Student> group : groupedStudents) {
                 if (!group.isEmpty()) {
                     placementQueue.add(group.remove(0));
@@ -163,8 +169,8 @@ public class SeatingService {
     }
 
     private void fixConflicts(Student[][] grid, int rows, int cols) {
-        Random rand = new Random(42); // deterministic for testing, but can be non-det
-        int attemptLimit = 1000;
+        Random rand = new Random(); // Non-deterministic to ensure unique seating plans every time
+        int attemptLimit = 2000;
         int attempts = 0;
 
         boolean hasConflicts = true;

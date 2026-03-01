@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Plus, Trash2, Settings, Users, ArrowRight, Grid } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function Exams() {
     const [exams, setExams] = useState([]);
@@ -54,7 +55,17 @@ export default function Exams() {
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm("Are you sure? This deletes associated seating data too.")) {
+        const result = await Swal.fire({
+            title: 'Are you sure?',
+            text: "This deletes associated seating data too.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Yes, delete it!'
+        });
+
+        if (result.isConfirmed) {
             try {
                 await api.delete(`/exams/${id}`);
                 toast.success("Exam deleted");

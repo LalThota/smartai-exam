@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Plus, Trash2, Upload, FileUp, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
+import Swal from 'sweetalert2';
 
 export default function Students() {
     const [students, setStudents] = useState([]);
@@ -80,7 +81,17 @@ export default function Students() {
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm("Delete this student?")) {
+        const result = await Swal.fire({
+            title: 'Are you sure?',
+            text: "Delete this student?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Yes, delete it!'
+        });
+
+        if (result.isConfirmed) {
             try {
                 await api.delete(`/students/${id}`);
                 toast.success("Student deleted");
