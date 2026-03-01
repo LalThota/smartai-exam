@@ -33,6 +33,9 @@ public class DatabaseUtil {
 
             InputStream is = DatabaseUtil.class.getResourceAsStream("/init.sql");
             if (is == null) {
+                is = Thread.currentThread().getContextClassLoader().getResourceAsStream("init.sql");
+            }
+            if (is == null) {
                 System.out.println("WARNING: init.sql not found in resources. Skipping table creation.");
                 return;
             }

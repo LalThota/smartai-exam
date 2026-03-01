@@ -19,8 +19,9 @@ export default function Exams() {
 
     // Forms
     const [formData, setFormData] = useState({ name: '', date: '' });
-    const [genData, setGenData] = useState({ examId: '', hallId: '', studentIds: [] });
+    const [genData, setGenData] = useState({ examId: '', hallId: '', studentIds: [], departmentSubjects: {} });
     const [generating, setGenerating] = useState(false);
+    const [uniqueDepartments, setUniqueDepartments] = useState([]);
 
     const fetchData = async () => {
         try {
@@ -77,7 +78,15 @@ export default function Exams() {
     };
 
     const openGenerateModal = (examId) => {
-        setGenData({ examId, hallId: '', studentIds: students.map(s => s.id) }); // Defaults to all students for demo
+        const deptsMap = new Map();
+        students.forEach(s => {
+            if (s.department && !deptsMap.has(s.department.id)) {
+                deptsMap.set(s.department.id, s.department);
+            }
+        });
+        setUniqueDepartments(Array.from(deptsMap.values()));
+
+        setGenData({ examId, hallId: '', studentIds: students.map(s => s.id), departmentSubjects: {} }); // Defaults to all students for demo
         setIsGenerateOpen(true);
     };
 
@@ -204,6 +213,27 @@ export default function Exams() {
                                     {halls.map(h => <option key={h.id} value={h.id}>{h.name} (Cap: {h.capacity})</option>)}
                                 </select>
                             </div>
+
+                            {uniqueDepartments.length > 0 && (
+                                <div className="space-y-3 pt-2">
+                                    <h3 className="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">Department Subjects Map (Optional)</h3>
+                                    <div className="max-h-48 overflow-y-auto pr-2 custom-scrollbar space-y-2">
+                                        {uniqueDepartments.map(dept => (
+                                            <div key={dept.id} className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                                <label className="text-xs font-medium text-slate-600 sm:w-1/3 truncate" title={dept.name}>{dept.name}</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g. Data Structures"
+                                                    className="input-field py-1.5 text-sm sm:w-2/3"
+                                                    value={genData.departmentSubjects[dept.id] || ''}
+                                                    onChange={e => setGenData({ ...genData, departmentSubjects: { ...genData.departmentSubjects, [dept.id]: e.target.value } })}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <p className="text-xs text-slate-500">Leaving a subject blank will mark it as 'General' subject for that department.</p>
+                                </div>
+                            )}
 
                             <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg">
                                 <Users size={20} className="text-slate-400" />

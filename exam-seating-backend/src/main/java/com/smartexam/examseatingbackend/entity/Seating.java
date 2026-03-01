@@ -12,6 +12,7 @@ public class Seating {
     private Exam exam;
     private Hall hall;
     private Student student;
+    private String subject;
     private Integer rowNo;
     private Integer columnNo;
 }

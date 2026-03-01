@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS seating (
     exam_id BIGINT NOT NULL,
     hall_id BIGINT NOT NULL,
     student_id BIGINT NOT NULL,
+    subject VARCHAR(255) NOT NULL DEFAULT 'General',
     row_no INT NOT NULL,
     column_no INT NOT NULL,
     FOREIGN KEY (exam_id) REFERENCES exams(id),

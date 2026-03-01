@@ -21,12 +21,7 @@ public class SeatingRepository {
         Hall hall = hallRepository.findById(rs.getLong("hall_id")).orElse(null);
         Student student = studentRepository.findById(rs.getLong("student_id")).orElse(null);
 
-        return new Seating(
-                rs.getLong("id"),
-                exam,
-                hall,
-                student,
-                rs.getInt("row_no"),
+        return new Seating(rs.getLong("id"), exam, hall, student, rs.getString("subject"), rs.getInt("row_no"),
                 rs.getInt("column_no"));
     }
 
@@ -67,14 +62,15 @@ public class SeatingRepository {
 
     public void save(Seating seating) {
         if (seating.getId() == null) {
-            String sql = "INSERT INTO seating (exam_id, hall_id, student_id, row_no, column_no) VALUES (?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO seating (exam_id, hall_id, student_id, subject, row_no, column_no) VALUES (?, ?, ?, ?, ?, ?)";
             try (Connection conn = DatabaseUtil.getConnection();
                     PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 pstmt.setLong(1, seating.getExam().getId());
                 pstmt.setLong(2, seating.getHall().getId());
                 pstmt.setLong(3, seating.getStudent().getId());
-                pstmt.setInt(4, seating.getRowNo());
-                pstmt.setInt(5, seating.getColumnNo());
+                pstmt.setString(4, seating.getSubject());
+                pstmt.setInt(5, seating.getRowNo());
+                pstmt.setInt(6, seating.getColumnNo());
                 pstmt.executeUpdate();
                 try (ResultSet rs = pstmt.getGeneratedKeys()) {
                     if (rs.next()) {
@@ -85,15 +81,16 @@ public class SeatingRepository {
                 e.printStackTrace();
             }
         } else {
-            String sql = "UPDATE seating SET exam_id=?, hall_id=?, student_id=?, row_no=?, column_no=? WHERE id=?";
+            String sql = "UPDATE seating SET exam_id=?, hall_id=?, student_id=?, subject=?, row_no=?, column_no=? WHERE id=?";
             try (Connection conn = DatabaseUtil.getConnection();
                     PreparedStatement pstmt = conn.prepareStatement(sql)) {
                 pstmt.setLong(1, seating.getExam().getId());
                 pstmt.setLong(2, seating.getHall().getId());
                 pstmt.setLong(3, seating.getStudent().getId());
-                pstmt.setInt(4, seating.getRowNo());
-                pstmt.setInt(5, seating.getColumnNo());
-                pstmt.setLong(6, seating.getId());
+                pstmt.setString(4, seating.getSubject());
+                pstmt.setInt(5, seating.getRowNo());
+                pstmt.setInt(6, seating.getColumnNo());
+                pstmt.setLong(7, seating.getId());
                 pstmt.executeUpdate();
             } catch (SQLException e) {
                 e.printStackTrace();

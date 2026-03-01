@@ -46,7 +46,8 @@ public class SeatingController implements HttpHandler {
                     try {
                         List<Seating> seatings = seatingService.generateSeating(request.getExamId(),
                                 request.getHallId(),
-                                request.getStudentIds());
+                                request.getStudentIds(),
+                                request.getDepartmentSubjects());
                         sendResponse(exchange, 200, Map.of(
                                 "message", "Seating generated successfully",
                                 "count", seatings.size()));
